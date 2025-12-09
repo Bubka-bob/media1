@@ -4,21 +4,15 @@ import {
   hideModalWindow,
 } from "./app.js";
 
-document.addEventListener("DOMContentLoaded", () => {
-  addBtnHendler();
-});
-
 export function addBtnHendler() {
   const addBtn = document.querySelector(".btn");
 
   addBtn.addEventListener("click", async (e) => {
     e.preventDefault();
     const field = document.querySelector(".text");
-    const value = field.value;
-    if (value.trim() === "") {
-      return;
-    }
+    const currentText = field.value.trim();
 
+    if (!currentText) return;
     let coordinates;
     try {
       coordinates = await getGeolocation();
@@ -27,9 +21,9 @@ export function addBtnHendler() {
     }
 
     if (!coordinates) {
-      createModalWindow();
+      createModalWindow(currentText);
     } else {
-      await createMessage(value, coordinates);
+      await createMessage(currentText, coordinates);
     }
 
     field.value = "";
@@ -80,7 +74,11 @@ export async function createMessage(text, coordinates) {
   return message;
 }
 
-export function createModalWindow() {
+export function createModalWindow(originalText) {
+  const existingModal = document.querySelector(".notification");
+  if (existingModal) {
+    existingModal.remove();
+  }
   const body = document.getElementsByTagName("body")[0];
   const container = document.createElement("div");
   container.classList.add("notification");
@@ -101,7 +99,9 @@ export function createModalWindow() {
   const buttonOk = document.createElement("button");
   buttonOk.classList.add("btnOk");
   buttonOk.textContent = "OK";
-  buttonOk.addEventListener("click", processManualCoordinates);
+  buttonOk.addEventListener("click", (e) =>
+    processManualCoordinates(e, originalText),
+  );
 
   const buttonCancel = document.createElement("button");
   buttonCancel.classList.add("btnCancel");

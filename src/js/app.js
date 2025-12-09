@@ -51,23 +51,21 @@ export function hideModalWindow() {
   modal.remove();
 }
 
-export function processManualCoordinates(e) {
+export function processManualCoordinates(e, originalText) {
   e.preventDefault();
 
-  const field = document.querySelector(".textCoord");
-  const value = field.value;
-  if (value.trim() === "") {
-    return;
-  }
+  const fieldCoords = document.querySelector(".textCoord");
+  const valueCoords = fieldCoords.value;
 
-  const coords = parseCoordinates(value);
-  if (coords) {
-    const fieldText = document.querySelector(".text").value;
-    createMessage(fieldText, coords);
-    hideModalWindow();
-  } else {
-    const errorMsg = document.querySelector(".errorMessage");
-    errorMsg.textContent = "Ошибка: Неверный формат координат!";
-    errorMsg.style.display = "block";
+  if (valueCoords !== "") {
+    const coords = parseCoordinates(valueCoords);
+    if (coords) {
+      createMessage(originalText, coords);
+      hideModalWindow();
+    } else {
+      const errorMsg = document.querySelector(".errorMessage");
+      errorMsg.textContent = "Ошибка: Неверный формат координат!";
+      errorMsg.style.display = "block";
+    }
   }
 }
